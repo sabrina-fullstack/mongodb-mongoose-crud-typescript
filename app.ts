@@ -34,15 +34,6 @@ app.post("/api/v1/products", async (req: Request, res: Response) => {
 //   }
 // });
 
-// READ (tous) — nouveau format
-app.get("/api/v1/products", async (req: Request, res: Response) => {
-  try {
-    const products = await Product.find({});
-    res.status(200).json({ status: "success", data: products });
-  } catch (err) {
-    res.status(404).json({ status: "fail", message: "error:" + err });
-  }
-});
 // Ancienne version :
 // app.get("/products", async (req: Request, res: Response) => {
 //   try {
@@ -52,6 +43,16 @@ app.get("/api/v1/products", async (req: Request, res: Response) => {
 //     res.status(500).json({ error: (error as Error).message });
 //   }
 // });
+
+// READ (tous) — nouveau format
+app.get("/api/v1/products", async (req: Request, res: Response) => {
+  try {
+    const products = await Product.find({});
+    res.status(200).json({ status: "success", data: products });
+  } catch (err) {
+    res.status(404).json({ status: "fail", message: "error:" + err });
+  }
+});
 
 // READ (un seul) — nouveau format, avec find({_id}) au lieu de findById
 app.get("/api/v1/products/:id", async (req: Request, res: Response) => {
@@ -111,19 +112,21 @@ app.patch("/api/v1/products/:id", async (req: Request, res: Response) => {
   }
 });
 
-// DELETE (inchangé)
+// DELETE
 app.delete("/api/v1/products/:id", async (req: Request, res: Response) => {
   try {
     const deletedProduct = await Product.findByIdAndDelete(req.params.id);
     if (!deletedProduct) {
-      return res.status(404).json({ error: "Product not found" });
+      return res
+        .status(404)
+        .json({ status: "fail", message: "Product not found" });
     }
     res.status(200).json({
-      message: "Product deleted successfully",
-      product: deletedProduct,
+      status: "success",
+      data: null,
     });
   } catch (error) {
-    res.status(500).json({ error: (error as Error).message });
+    res.status(500).json({ status: "fail", message: (error as Error).message });
   }
 });
 
